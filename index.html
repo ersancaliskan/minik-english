@@ -678,6 +678,7 @@ MU.sing=SV100(`<circle cx="40" cy="54" r="28" fill="#F6CBA8" stroke="${G}" strok
 const clapHand=(tr,c)=>`<g transform="${tr}"><path d="M-12 22 L-12 -6 Q-12 -12 -7 -12 L-7 -26 Q-7 -31 -3 -31 Q1 -31 1 -26 L1 -30 Q1 -35 5 -35 Q9 -35 9 -30 L9 -26 Q9 -30 13 -30 Q17 -30 17 -25 L17 -18 Q17 -22 20 -22 Q24 -22 24 -17 L24 8 Q24 22 10 22 Z" fill="${c}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/><path d="M-12 -2 Q-22 -6 -24 -14 Q-25 -20 -19 -18 Q-14 -10 -8 -8" fill="${c}" stroke="${G}" stroke-width="3"/></g>`;
 MU.clap=SV100(clapHand('translate(36 56) rotate(-18)','#F6CBA8')+clapHand('translate(64 56) rotate(18) scale(-1 1)','#F6CBA8')+`<path d="M50 14 V4 M36 18 L30 8 M64 18 L70 8 M50 88 v6" stroke="#FFC93C" stroke-width="4" stroke-linecap="round"/>`);
 for(const k in MU)ART['m_'+k]=MU[k];
+ART.p_instr=SV100(`<g transform="translate(4 8) scale(.92)">${MU.drum.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><path d="M84 8 q8 8 0 16 M90 2 q14 14 0 28" fill="none" stroke="#5B5FEF" stroke-width="4"/>`);
 // New Year
 NY.tree=SV100(`<rect x="44" y="80" width="12" height="14" fill="#8D5A2B" stroke="${G}" stroke-width="3"/><path d="M50 14 L20 50 H34 L14 82 H86 L66 50 H80 Z" fill="#2EAD4B" stroke="${G}" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 64 Q50 74 72 60" fill="none" stroke="#FFD54A" stroke-width="3"/><path d="M34 44 Q50 52 64 42" fill="none" stroke="#FFD54A" stroke-width="3"/>`+[[38,58,'#FF5A5F'],[60,52,'#3D9BE9'],[50,70,'#FF7BAC'],[30,74,'#FFC93C'],[70,74,'#9B5DE5'],[48,40,'#FF9F1C']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}" stroke="${G}" stroke-width="2"/>`).join('')+`<polygon points="${starPts(50,12,11,4.8)}" fill="#FFD54A" stroke="${G}" stroke-width="2.5"/>`);
 NY.star=SV100(`<polygon points="${starPts(50,52,42,18)}" fill="#FFD54A" stroke="${G}" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="40" cy="38" rx="6" ry="3.5" fill="#fff" opacity=".6"/>`);
@@ -727,6 +728,7 @@ const svgInner=svg=>svg.replace(/^<svg[^>]*>|<\/svg>$/g,'');
 ART.t_music=MU.drum;ART.t_newyear=NY.tree;
 ART.t_family=SV100(`<g transform="translate(-4 4) scale(.62)">${svgInner(FA.father)}</g><g transform="translate(42 4) scale(.62)">${svgInner(FA.mother)}</g><g transform="translate(22 46) scale(.56)">${svgInner(FA.sister)}</g>`);
 ART.t_shapes=SV100(`<g transform="translate(0 0) scale(.5)">${svgInner(SH.circle)}</g><g transform="translate(50 0) scale(.5)">${svgInner(SH.triangle)}</g><g transform="translate(0 50) scale(.5)">${svgInner(SH.square)}</g><g transform="translate(50 50) scale(.5)">${svgInner(SH.heart)}</g>`);
+const SFX={drum:'sfx-drum.mp3',guitar:'sfx-guitar.mp3',piano:'sfx-piano.mp3',trumpet:'sfx-trumpet.mp3',violin:'sfx-violin.mp3',tambourine:'sfx-tambourine.mp3',clap:'sfx-clap.mp3'};
 const MUSIC_W=[['drum',"It's a drum!"],['guitar',"It's a guitar!"],['piano',"It's a piano!"],['trumpet',"It's a trumpet!"],['violin',"It's a violin!"],['tambourine',"It's a tambourine!"],['music',"I love music!"],['dance',"Let's dance!"],['sing',"Let's sing!"],['clap',"Let's clap!"]];
 const NEWYEAR=[['tree','New Year tree',"It's a New Year tree!"],['star','star',"It's a star!"],['moon','moon',"It's the moon!"],['gift','gift',"It's a gift!"],['snowman','snowman',"It's a snowman!"],['holiday','holiday',"It's a holiday!"],['fireworks','fireworks',"Look, fireworks!"],['bell','bell',"It's a bell!"],['hat','party hat',"It's a party hat!"]];
 const FAMILY=['father','mother','brother','sister','aunt','uncle','grandfather','grandmother','baby'].map(w=>[w,w==='baby'?"Look, a baby!":"This is my "+w+"!"]);
@@ -806,6 +808,10 @@ function recPlay(files,text,onend){recStop();const tok=REC.tok,c=ac();let i=0;
 function say(text,onend){try{speechSynthesis.cancel()}catch(e){}
  if(!REC.map&&!REC.waited){const tok=++REC.tok;Promise.race([REC.ready,new Promise(r=>setTimeout(r,2500))]).then(()=>{REC.waited=true;if(tok===REC.tok)say(text,onend)});return}
  const fs=recFiles(text);if(fs){recPlay(fs,text,onend);return}recStop();sayTTS(text,onend)}
+function playSfx(f,cb){recStop();const tok=REC.tok,c=ac();if(!c){cb&&cb();return}
+ recBuffer(f).then(b=>{if(tok!==REC.tok)return;const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);REC.src=s;s.onended=()=>{if(tok!==REC.tok)return;REC.src=null;cb&&cb()};s.start()},()=>{if(tok===REC.tok)cb&&cb()})}
+function sayItem(it,cb){say(it.phrase||it.say,it.sfx?()=>setTimeout(()=>playSfx(it.sfx,cb),150):cb)}
+const sayItemP=it=>new Promise(r=>sayItem(it,r));
 function stopSay(){recStop();try{speechSynthesis.cancel()}catch(e){}try{stopMusic()}catch(e){}}
 function speaker(text,size){const b=h('button',{class:'spk '+(size||'big'),'aria-label':'Listen'},artEl('spk'));b.addEventListener('click',e=>{e.stopPropagation();ac();b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');say(typeof text==='function'?text():text)});return b}
 
@@ -851,7 +857,7 @@ const TOPICS=[
   list:['listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','showme']},
 
  {id:'music',tr:'Music & Party',en:'Music & Party',art:'t_music',color:'#F15BB5',
-  items:()=>MUSIC_W.map(([w,p])=>({key:w,kind:'art',val:'m_'+w,word:w,say:w,phrase:p})),list:OBJ_LIST},
+  items:()=>MUSIC_W.map(([w,p])=>({key:w,kind:'art',val:'m_'+w,word:w,say:w,phrase:p,sfx:SFX[w]})),list:['listen','instr','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','shadow']},
  {id:'newyear',tr:'New Year',en:'New Year',art:'t_newyear',color:'#2EAD4B',
   items:()=>NEWYEAR.map(([k,w,p])=>({key:k,kind:'art',val:'y_'+k,word:w,say:w,phrase:p})),list:OBJ_LIST},
  {id:'family',tr:'My Family',en:'My Family',art:'t_family',color:'#FF7B54',
@@ -878,6 +884,7 @@ const P={
  quicktap:{tr:'Quick Tap',emoji:'⚡',rounds:2,run:pQuickTap},
  shadow:{tr:'Find the Shadow',emoji:'🌑',rounds:5,run:pShadow},
  sounds:{tr:'Who Says That?',emoji:'🎵',rounds:5,run:pSounds},
+ instr:{tr:'Who Is Playing?',emoji:'🥁',rounds:5,run:pInstr},
  sayit:{tr:'Make the Face',emoji:'🗣️',rounds:5,run:pSayIt},
  showme:{tr:'Show Me',emoji:'👆',rounds:6,run:pShowMe},
 };
@@ -905,7 +912,7 @@ function lessonPanel(t){const st=prog[t.id+':lesson']||0;
 function showTopic(id){L=null;S=null;stopSay();app.innerHTML='';
  const t=TOPICS.find(x=>x.id===id),items=t.items();
  const learn=h('div',{class:'learnRow'});
- items.forEach(it=>{const b=h('button',{class:'lnum'},vis(it));b.onclick=()=>{ac();say(it.phrase||it.say);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),200)};learn.append(h('div',{},b,h('span',{class:'lword'},it.word)))});
+ items.forEach(it=>{const b=h('button',{class:'lnum'},vis(it));b.onclick=()=>{ac();sayItem(it);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),200)};learn.append(h('div',{},b,h('span',{class:'lword'},it.word)))});
  const g=h('div',{class:'pgrid'});
  t.list.forEach((k,i)=>{const p=P[k],s=prog[id+':'+k]||0;g.append(h('button',{class:'pcard',onclick:()=>{ac();startPractice(id,i)}},h('div',{class:'no'},String(i+1)),h('div',{class:'em'},artEl('p_'+k)),h('div',{class:'nm'},p.tr),h('div',{class:'st'},[1,2,3].map(n=>n<=s?h('b',{},'★'):'★'))))});
  app.append(h('div',{class:'screen scroll'},
@@ -939,10 +946,10 @@ function startLesson(topic){ac();L={topic,steps:['learn',...(LESSON[topic]||LESS
 function runStep(){if(!L)return;if(L.i>=L.steps.length)return lessonEnd();startPractice(L.topic,L.steps[L.i],{lesson:true})}
 function lessonBar(){return h('div',{class:'lbar'},L.steps.map((k,i)=>h('span',{class:i<L.i?'done':i===L.i?'cur':''})))}
 function pLearn(st){const it=S.learnItems[S.round];
- const big=h('button',{class:'learnBig'},vis(it));big.onclick=()=>{ac();say(prompt(it));big.classList.remove('wig');void big.offsetWidth;big.classList.add('wig')};
+ const big=h('button',{class:'learnBig'},vis(it));big.onclick=()=>{ac();sayItem(it);big.classList.remove('wig');void big.offsetWidth;big.classList.add('wig')};
  const nx=h('button',{class:'btn nextb',onclick:()=>{if(S.busy)return;S.busy=true;S.round++;nextRound()}},'➜');
  st.append(h('div',{class:'row'},big),h('div',{class:'lcap'},it.word),nx);sndPop();
- const id=S.id,r=S.round;later(()=>sayP(prompt(it)).then(()=>{setTimeout(()=>{if(S&&S.id===id&&S.round===r&&!S.busy){S.busy=true;S.round++;nextRound()}},1400)}),350)}
+ const id=S.id,r=S.round;later(()=>sayItemP(it).then(()=>{setTimeout(()=>{if(S&&S.id===id&&S.round===r&&!S.busy){S.busy=true;S.round++;nextRound()}},1400)}),350)}
 function pSummary(st){const t=S.t;const items=t.items().slice(0,24);
  const g=h('div',{class:'sumgrid'});items.forEach(it=>{const b=h('button',{class:'sumc'},vis(it),h('span',{class:'chk'},'✓'));b.onclick=()=>{ac();say(it.say)};g.append(b)});
  st.append(h('div',{class:'row'},mascotImg('side'),h('div',{class:'bubble2'},'What did you learn?')),g,h('button',{class:'btn big',onclick:()=>{L.i++;runStep()}},'Finish Lesson 🎉'));
@@ -1386,6 +1393,10 @@ function pShadow(st){const ok=x=>!NOSHADOW.includes(x.key),it=fresh(ok),opts=shu
 function pSounds(st){const it=fresh(x=>!!x.sound),cue=it.sound;
  st.append(inst('Listen 🎵 Who says this?'),speaker(cue),choiceRow(shuffle([it,...pickN(S.items.filter(x=>x!==it),2)]),vis,o=>o===it,o=>{say('The '+o.say+' says '+o.sound.split('!')[0].toLowerCase()+'!');good(2600)}));
  later(()=>say(cue),450)}
+function pInstr(st){const it=fresh(x=>!!x.sfx),opts=shuffle([it,...pickN(S.items.filter(x=>x.sfx&&x!==it),2)]);
+ const b=h('button',{class:'spk big','aria-label':'Listen'},artEl('spk'));b.addEventListener('click',e=>{e.stopPropagation();ac();b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');playSfx(it.sfx)});
+ st.append(inst('Listen 🎵 Who is playing?'),b,choiceRow(opts,vis,o=>o===it,o=>{say(o.phrase);good(2200)}));
+ later(()=>say('Listen! Who is playing?',()=>setTimeout(()=>playSfx(it.sfx),200)),450)}
 function pSayIt(st){const it=fresh(),line="Make "+(/^[aeiou]/.test(it.say)?"an ":"a ")+it.say+" face! Say: I'm "+it.say+"!";
  const ok=h('button',{class:'btn big',onclick:()=>{ac();if(S.busy)return;say('Great job!');good(1400)}},'✓ I did it!');
  st.append(inst('Make the face and say it! 🗣️'),h('div',{class:'row'},h('div',{class:'bigshow'},vis(it)),speaker(()=>"I'm "+it.say+"!",'mid')),ok);later(()=>say(line),450)}

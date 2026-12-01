@@ -71,6 +71,7 @@ for t, items in topics.items():
             add('Touch the '+s+'!', 'Yes! '+s+'!')
 
 # ---- general
+add("Listen! Who is playing?")
 add("Hello! Let's play!", 'What did you learn?', 'The end! Great job!', 'Great job!',
     "Hello! I'm Angel. One, two, three! Let's play!")
 
