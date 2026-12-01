@@ -678,6 +678,7 @@ MU.sing=SV100(`<circle cx="40" cy="54" r="28" fill="#F6CBA8" stroke="${G}" strok
 const clapHand=(tr,c)=>`<g transform="${tr}"><path d="M-12 22 L-12 -6 Q-12 -12 -7 -12 L-7 -26 Q-7 -31 -3 -31 Q1 -31 1 -26 L1 -30 Q1 -35 5 -35 Q9 -35 9 -30 L9 -26 Q9 -30 13 -30 Q17 -30 17 -25 L17 -18 Q17 -22 20 -22 Q24 -22 24 -17 L24 8 Q24 22 10 22 Z" fill="${c}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/><path d="M-12 -2 Q-22 -6 -24 -14 Q-25 -20 -19 -18 Q-14 -10 -8 -8" fill="${c}" stroke="${G}" stroke-width="3"/></g>`;
 MU.clap=SV100(clapHand('translate(36 56) rotate(-18)','#F6CBA8')+clapHand('translate(64 56) rotate(18) scale(-1 1)','#F6CBA8')+`<path d="M50 14 V4 M36 18 L30 8 M64 18 L70 8 M50 88 v6" stroke="#FFC93C" stroke-width="4" stroke-linecap="round"/>`);
 for(const k in MU)ART['m_'+k]=MU[k];
+ART.p_talk=SV100(`<path d="M8 18 Q8 8 18 8 H62 Q72 8 72 18 V44 Q72 54 62 54 H32 L18 68 V54 Q8 54 8 44 Z" fill="#5B5FEF" stroke="${G}" stroke-width="3.5"/><circle cx="26" cy="31" r="4.5" fill="#fff"/><circle cx="40" cy="31" r="4.5" fill="#fff"/><circle cx="54" cy="31" r="4.5" fill="#fff"/><path d="M44 50 H82 Q92 50 92 60 V78 Q92 88 82 88 H78 V98 L66 88 H54 Q44 88 44 78 Z" fill="#FFC93C" stroke="${G}" stroke-width="3.5"/><path d="M58 70 q4 5 8 0 q4 5 8 0" fill="none" stroke="${G}" stroke-width="3"/>`);
 ART.p_instr=SV100(`<g transform="translate(4 8) scale(.92)">${MU.drum.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><path d="M84 8 q8 8 0 16 M90 2 q14 14 0 28" fill="none" stroke="#5B5FEF" stroke-width="4"/>`);
 // New Year
 NY.tree=SV100(`<rect x="44" y="80" width="12" height="14" fill="#8D5A2B" stroke="${G}" stroke-width="3"/><path d="M50 14 L20 50 H34 L14 82 H86 L66 50 H80 Z" fill="#2EAD4B" stroke="${G}" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 64 Q50 74 72 60" fill="none" stroke="#FFD54A" stroke-width="3"/><path d="M34 44 Q50 52 64 42" fill="none" stroke="#FFD54A" stroke-width="3"/>`+[[38,58,'#FF5A5F'],[60,52,'#3D9BE9'],[50,70,'#FF7BAC'],[30,74,'#FFC93C'],[70,74,'#9B5DE5'],[48,40,'#FF9F1C']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}" stroke="${G}" stroke-width="2"/>`).join('')+`<polygon points="${starPts(50,12,11,4.8)}" fill="#FFD54A" stroke="${G}" stroke-width="2.5"/>`);
@@ -828,20 +829,20 @@ const ANIMALS=[['cat','Meow! Meow!'],['dog','Woof! Woof!'],['rabbit',''],['cow',
 const OBJ_GROUPS={home:['house','door','window','wall','table','chair','sofa','bed','lamp','clock'],food:['plate','fork','spoon','cup','milk','water','bread','egg','pasta','cake'],school:['bag','book','notebook','pencil','crayon','eraser','ruler','scissors'],play:['bus','car','bicycle','ball','kite','doll','teddy','shoes']};
 const objPhrase=w=>['shoes','scissors'].includes(w)?"They're "+w+"!":['pasta','milk','water','bread'].includes(w)?"It's "+w+"!":(/^[aeiou]/.test(w)?"It's an ":"It's a ")+w+"!";
 const objItems=ws=>ws.map(w=>({key:w,kind:'art',val:'o_'+w,word:w,say:w,phrase:objPhrase(w)}));
-const OBJ_LIST=['listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','shadow'];
+const OBJ_LIST=['talk','listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','shadow'];
 const TOPICS=[
  {id:'numbers',tr:'Numbers',en:'Numbers',art:'t_numbers',color:'#5B5FEF',
   items:()=>{const r=getRange();return range(r.min,r.max).map(n=>({key:'n'+n,n,kind:'num',word:NW[n],say:NW[n]}))},
-  list:['listen','match','drag','count','memory','yesno','balloon','basket','order','missing']},
+  list:['talk','listen','match','drag','count','memory','yesno','balloon','basket','order','missing']},
  {id:'colors',tr:'Colors',en:'Colors',art:'t_colors',color:'#F15BB5',
   items:()=>COLORS.map(([w,c])=>({key:w,kind:'color',val:c,light:w==='white',word:w,say:w})),
-  list:['listen','match','drag','balloon','memory','yesno','findall','paint','listenpick','quicktap']},
+  list:['talk','listen','match','drag','balloon','memory','yesno','findall','paint','listenpick','quicktap']},
  {id:'weather',tr:'Weather',en:'Weather',art:'t_weather',color:'#3D9BE9',
   items:()=>WEATHER.map(([w,p])=>({key:w,kind:'art',val:'w_'+w,word:w,say:w,phrase:p})),
-  list:['listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','shadow']},
+  list:['talk','listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','shadow']},
  {id:'animals',tr:'Animals',en:'Animals',art:'t_animals',color:'#2EC27E',
   items:()=>ANIMALS.map(([w,p,snd])=>({key:w,kind:'art',val:'a_'+w,word:w,say:w,phrase:p,sound:snd})),
-  list:['listen','match','drag','balloon','memory','yesno','findall','listenpick','sounds','shadow']},
+  list:['talk','listen','match','drag','balloon','memory','yesno','findall','listenpick','sounds','shadow']},
  {id:'objects',tr:'Things',en:'Things',art:'t_objects',color:'#9B5DE5',
   items:()=>objItems(Object.values(OBJ_GROUPS).flat()),subs:['obj_home','obj_food','obj_school','obj_play'],
   list:OBJ_LIST},
@@ -851,22 +852,23 @@ const TOPICS=[
  {id:'obj_play',parent:'objects',tr:'Play & Outside',en:'Play & Outside',art:'o_kite',color:'#3D9BE9',items:()=>objItems(OBJ_GROUPS.play),list:OBJ_LIST},
  {id:'emotions',tr:'Feelings',en:'Feelings',art:'t_emotions',color:'#FF7BAC',
   items:()=>EMOS.map(w=>({key:w,kind:'art',val:'e_'+w,word:w,say:w,phrase:"I'm "+w+"!"})),
-  list:['listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','sayit']},
+  list:['talk','listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','sayit']},
  {id:'body',tr:'My Body',en:'My Body',art:'t_body',color:'#FF9F1C',
   items:()=>BODY.map(([w,p])=>({key:w,kind:'art',val:'b_'+w,word:w,say:w,phrase:p})),
-  list:['listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','showme']},
+  list:['talk','listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','showme']},
 
  {id:'music',tr:'Music & Party',en:'Music & Party',art:'t_music',color:'#F15BB5',
-  items:()=>MUSIC_W.map(([w,p])=>({key:w,kind:'art',val:'m_'+w,word:w,say:w,phrase:p,sfx:SFX[w]})),list:['listen','instr','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','shadow']},
+  items:()=>MUSIC_W.map(([w,p])=>({key:w,kind:'art',val:'m_'+w,word:w,say:w,phrase:p,sfx:SFX[w]})),list:['talk','listen','instr','match','drag','balloon','memory','yesno','findall','listenpick','quicktap','shadow']},
  {id:'newyear',tr:'New Year',en:'New Year',art:'t_newyear',color:'#2EAD4B',
   items:()=>NEWYEAR.map(([k,w,p])=>({key:k,kind:'art',val:'y_'+k,word:w,say:w,phrase:p})),list:OBJ_LIST},
  {id:'family',tr:'My Family',en:'My Family',art:'t_family',color:'#FF7B54',
-  items:()=>FAMILY.map(([w,p])=>({key:w,kind:'art',val:'f_'+w,word:w,say:w,phrase:p})),list:['listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap']},
+  items:()=>FAMILY.map(([w,p])=>({key:w,kind:'art',val:'f_'+w,word:w,say:w,phrase:p})),list:['talk','listen','match','drag','balloon','memory','yesno','findall','listenpick','quicktap']},
  {id:'shapes',tr:'Shapes',en:'Shapes',art:'t_shapes',color:'#5B5FEF',
   items:()=>SHAPES2.map(([w,p])=>({key:w,kind:'art',val:'s_'+w,word:w,say:w,phrase:p})),list:OBJ_LIST},
 ];
 const P={
  learn:{tr:'Let’s Learn',emoji:'👋',rounds:12,run:pLearn},
+ talk:{tr:'Talk with Angel',emoji:'💬',rounds:3,run:pTalkRound},
  summary:{tr:'Review',emoji:'📖',rounds:1,run:pSummary},
  listen:{tr:'Listen & Pick',emoji:'👂',rounds:5,run:pListen},
  match:{tr:'Draw a Line',emoji:'✏️',rounds:2,run:pMatch},
@@ -935,8 +937,7 @@ function startPractice(topic,idx,opt={}){stopSay();
  const title=opt.lesson?h('div',{class:'ptitle'},artEl(t.art,'ti'),' Lesson · ',h('span',{class:'lstep'},(L.i+1)+' / '+L.steps.length)):h('div',{class:'ptitle'},artEl('p_'+key,'ti'),' '+p.tr);
  const card=h('div',{class:'bookcard'},h('div',{class:'bookin'},S.cnt,S.stage));
  app.append(h('div',{class:'screen practice'},h('div',{class:'bar'},h('button',{class:'back',onclick:exit},'←'),title,S.masc,opt.lesson?lessonBar():S.dots),card));
- const doTalk=talkOn()&&(opt.lesson?key==='learn':key!=='summary');
- if(doTalk){const sid=S.id;pTalk(S.stage).then(()=>{if(S&&S.id===sid){S.stage.innerHTML='';nextRound()}})}else nextRound();
+ nextRound();
 }
 /* ---------- lesson mode ---------- */
 const LESSON={emotions:['listen','sayit','match','yesno','memory'],numbers:['listen','match','count','basket','balloon'],colors:['listen','paint','balloon','findall','memory'],weather:['listen','drag','yesno','shadow','memory'],animals:['listen','sounds','balloon','match','shadow'],body:['listen','showme','match','yesno','findall']};
@@ -1454,6 +1455,8 @@ function listen(sec=7){return new Promise(res=>{if(!SRec)return res(null);let r,
   r.onresult=e=>fin([...e.results[0]].map(a=>a.transcript.toLowerCase().trim()));r.onerror=()=>fin(null);r.onend=()=>setTimeout(()=>fin(null),300);r.start()}catch(e){fin(null)}
  setTimeout(()=>fin(null),sec*1000)})}
 /* each question: q (text|fn), opts [{k:[words]|fn(txt), r:reply|fn(txt), art}], other: reply when heard but not matched, choices: art keys to tap */
+const ynQ=list=>({pick:()=>pickN(list,1)[0],q:x=>x[0],opts:x=>[{k:['no','nope',"can't",'cannot','not'],r:x[2],art:'noicon'},{k:['yes','yeah','yep','can','sure'],r:x[1],art:'yesicon'}],other:"Say yes or no!"});
+const artItems=()=>(S&&S.items||[]).filter(x=>x.kind==='art');
 const Q={
  name:{q:()=>"Hi! I'm Angel. What's your name?",free:true,
   parse:t=>{let m=t.match(/(?:my name is|my name's|i am|i'm|name is)\s+([a-zçğıöşü]+)/i);let n=m?m[1]:t.split(/\s+/).filter(w=>!['my','name','is','hi','hello','i','am'].includes(w)).pop();return n?n.charAt(0).toUpperCase()+n.slice(1):null},
@@ -1479,19 +1482,28 @@ const Q={
  food:{q:()=>"What do you like to eat"+nm()+"?",opts:[['pasta','pasta'],['bread','bread'],['egg','eggs'],['cake','cake'],['apple','apples'],['banana','bananas'],['milk','milk'],['pizza','pizza'],['chocolate','chocolate'],['ice cream','ice cream']].map(([k,s])=>({k:[k],r:"Yummy! I like "+s+" too!",art:OBJ_GROUPS.food.includes(k)?'o_'+k:(ART[k]?k:null)})),other:"Yummy! Fruit and vegetables make you strong!"},
  bag:{q:()=>"What is in your school bag?",opts:OBJ_GROUPS.school.map(w=>({k:[w,w+'s'],r:()=>short(w)+" Great! You are ready for school!",art:'o_'+w})),other:"Books and pencils! Ready for school!"},
  travel:{q:()=>"How do you go to school? By car, by bus, or on foot?",opts:[{k:['car'],r:"By car! Beep beep!",art:'o_car'},{k:['bus'],r:"By bus! The wheels on the bus go round and round!",art:'o_bus'},{k:['walk','foot','feet'],r:"On foot! Walking is great!",art:'b_foot'},{k:['bike','bicycle'],r:"By bike! Cool!",art:'o_bicycle'}],other:"Thank you! Let's play!"},
+ canyou:ynQ([["Can you sing?","Yes, you can! La la la!","That's okay! Let's sing together!"],["Can you dance?","Yes, you can! Let's dance!","That's okay! Let's dance together!"],["Can you clap your hands?","Yes, you can! Clap, clap, clap!","That's okay! Let's clap together!"],["Can you jump?","Yes, you can! Jump, jump!","That's okay! Let's jump together!"]]),
+ whatisit:{pick:()=>pickN(artItems(),1)[0],q:()=>"What is it?",show:it=>it.val,opts:it=>[{k:[...new Set([it.say,it.say.split(' ').pop()])],r:"Yes! "+it.phrase}],other:it=>it.phrase+" Say it with me: "+it.say+"!"},
+ favinstr:{q:()=>"What is your favorite instrument?",opts:['drum','guitar','piano','trumpet','violin','tambourine'].map(w=>({k:[w],r:"The "+w+"! I love the "+w+" too!",art:'m_'+w})),other:"That's a nice instrument!"},
+ nyyesno:ynQ([["Do you like snowmen?","Me too! Brrr!","Okay! Snowmen are cold!"],["Do you like gifts?","Me too! Yay, gifts!","Really? Gifts are fun!"],["Is the moon in the sky at night?","Yes! The moon shines at night!","Hmm, the moon shines at night!"]]),
+ whohere:{q:()=>"Who is here today?",opts:['father','mother','brother','sister','grandfather','grandmother','aunt','uncle','baby'].map(w=>({k:[w,...(w==='mother'?['mom','mommy']:w==='father'?['dad','daddy']:w==='grandmother'?['grandma','granny']:w==='grandfather'?['grandpa']:[])],r:"Your "+w+" is here! Hello!",art:'f_'+w})),other:"Hello! Nice to see you!"},
+ havesib:{q:()=>"Do you have a brother or a sister?",opts:[{k:['brother'],r:"A brother! How nice!",art:'f_brother'},{k:['sister'],r:"A sister! How nice!",art:'f_sister'},{k:['no','nope'],r:"That's okay! You have a happy family!",art:'noicon'}],other:"How nice! I love families!"},
+ wholove:{q:()=>"Who do you love?",opts:['mother','father','brother','sister','grandmother','grandfather','baby'].map(w=>({k:[w,...(w==='mother'?['mom','mommy']:w==='father'?['dad','daddy']:w==='grandmother'?['grandma','granny']:w==='grandfather'?['grandpa']:[])],r:"Your "+w+"! How sweet!",art:'f_'+w})),other:"How sweet! I love my family too!"},
+ shapeyn:ynQ([["Is a ball a circle?","Yes! A ball is round like a circle!","Hmm, a ball is round like a circle!"],["Does a star have five points?","Yes! One, two, three, four, five!","Look again! A star has five points!"],["Does a triangle have three sides?","Yes! One, two, three!","Look again! A triangle has three sides!"]]),
  yesno:{pick:()=>pickN([["Do you like ice cream?","Me too! Yummy!","Okay! More for me!"],["Is the sky green?","Hmm, really? The sky is blue!","Right! The sky is blue!"],["Do you like cats?","Me too! Meow!","Okay! Maybe dogs?"],["Is a banana yellow?","Yes! Bananas are yellow!","Hmm, bananas are yellow!"],["Can a fish fly?","Haha! No, fish swim!","Right! Fish swim!"]],1)[0],q:x=>x[0],opts:x=>[{k:['yes','yeah','yep'],r:x[1],art:'yesicon'},{k:['no','nope'],r:x[2],art:'noicon'}],other:"Say yes or no!"},
 };
-const TALK={numbers:['howold','fingers','count5'],colors:['favcolor','whatcolor'],weather:['weather','day'],animals:['favanimal','cowsays'],body:['whereis','eyes'],emotions:['howareyou'],objects:['travel','yesno'],obj_home:['yesno','day'],obj_food:['food'],obj_school:['bag','travel'],obj_play:['travel','yesno']};
+const TALK={numbers:['howold','fingers','count5'],colors:['favcolor','whatcolor'],weather:['weather','day'],animals:['favanimal','cowsays','whatisit'],body:['whereis','eyes'],emotions:['howareyou','canyou'],objects:['whatisit','travel','yesno'],obj_home:['whatisit','yesno','day'],obj_food:['food','whatisit'],obj_school:['bag','travel','whatisit'],obj_play:['travel','whatisit','yesno'],music:['favinstr','canyou','whatisit'],newyear:['nyyesno','whatisit'],family:['whohere','havesib','wholove','whatisit'],shapes:['whatisit','shapeyn']};
 const colorArtKey=w=>'c_'+w;
 COLORS.forEach(([w,c])=>ART['c_'+w]=splat(c));
 ART.noicon=SV('0 0 100 100',`<circle cx="50" cy="50" r="40" fill="#FF5A5F" stroke="${OL}" stroke-width="4"/><path d="M35 35 L65 65 M65 35 L35 65" stroke="#fff" stroke-width="10"/>`);
 ART.yesicon=SV('0 0 100 100',`<circle cx="50" cy="50" r="40" fill="#2EC27E" stroke="${OL}" stroke-width="4"/><path d="M30 52 L44 66 L70 38" fill="none" stroke="#fff" stroke-width="10"/>`);
 let lastTalk='';
-function pickTalk(topic){const t=TOPICS.find(x=>x.id===topic);const pool=[...(TALK[topic]||TALK[t&&t.parent]||[]),'howareyou','day','yesno'];
- if(!kidName())return 'name';
- const cand=pool.filter(k=>k!==lastTalk);const k=Math.random()<.7?cand.filter(k=>(TALK[topic]||[]).includes(k))[0]||cand[0]:cand[rnd(cand.length)];
- const own=(TALK[topic]||TALK[t&&t.parent]||[]).filter(k=>k!==lastTalk);const pick=own.length&&Math.random()<.75?own[rnd(own.length)]:cand[rnd(cand.length)];lastTalk=pick;return pick}
+function pickTalk(topic){const t=TOPICS.find(x=>x.id===topic);if(!kidName())return 'name';
+ const used=S.talkUsed||(S.talkUsed=[]);const own=(TALK[topic]||TALK[t&&t.parent]||[]).filter(k=>!used.includes(k)&&k!==lastTalk);
+ const gen=['howareyou','day','canyou','yesno'].filter(k=>!used.includes(k)&&k!==lastTalk);
+ const pool=own.length?own:gen.length?gen:['howareyou'];const pick=pool[rnd(pool.length)];used.push(pick);lastTalk=pick;return pick}
 function talkOn(){return true}
+function pTalkRound(st){const sid=S.id;S.busy=true;pTalk(st).then(()=>{if(S&&S.id===sid){S.busy=false;good(300)}})}
 function pTalk(st){return new Promise(async resolve=>{
  const id=S.id,alive=()=>S&&S.id===id;let finished=false;const end=()=>{if(finished)return;finished=true;stopSay();resolve()};
  const key=pickTalk(S.topic),D=Q[key],ctx=D.pick?D.pick():null;
@@ -1507,7 +1519,7 @@ function pTalk(st){return new Promise(async resolve=>{
  const reply=async(txt,heard)=>{if(busy||!alive())return;busy=true;choices.innerHTML='';mic.classList.remove('on');
   kid.classList.remove('empty');kid.textContent='“'+heard+'”';
   bub.textContent=txt;react(ada,'happy');sndOk();await sayP(txt);if(!alive())return;
-  bub.textContent="Let's play!";await sayP("Let's play!");if(alive())setTimeout(end,300)};
+  if(S.key!=='talk'){bub.textContent="Let's play!";await sayP("Let's play!")}if(alive())setTimeout(end,S.key==='talk'?900:300)};
  const handle=async alts=>{
   if(D.free){const n=alts&&alts.map(a=>D.parse(a)).find(Boolean);if(n){prog.kidName=n;saveProg();return reply(D.r(n),alts[0])}return null}
   if(!alts)return null;
@@ -1522,7 +1534,7 @@ function pTalk(st){return new Promise(async resolve=>{
   const alts=await listen(7);mic.classList.remove('on');if(!alive()||busy)return;
   const r=await handle(alts);if(r!==null||busy)return;
   if(n<1){kid.textContent='…';bub.textContent="I didn't hear you. Say it again!";await sayP("I didn't hear you. Say it again!");return attempt(n+1)}
-  kid.textContent='…';bub.textContent="That's okay! Let's play!";await sayP("That's okay! Let's play!");end()};
+  kid.textContent='…';bub.textContent="That's okay!";await sayP("That's okay!");end()};
  mic.onclick=()=>{ac();if(!busy&&!mic.classList.contains('on'))attempt(0)};
  await new Promise(r=>setTimeout(r,250));if(!alive())return;
  react(ada,'happy');await sayP(qText);if(!alive())return;attempt(0);

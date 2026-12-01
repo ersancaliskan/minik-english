@@ -137,6 +137,27 @@ for q, a, b in [("Do you like ice cream?","Me too! Yummy!","Okay! More for me!")
                 ("Can a fish fly?","Haha! No, fish swim!","Right! Fish swim!")]:
     add(q, a, b)
 
+
+# ---- Talk with Angel game: topic questions
+add("That's okay!", "What is it?", "That's a nice instrument!", "Hello! Nice to see you!", "Who is here today?",
+    "What is your favorite instrument?", "Do you have a brother or a sister?", "A brother! How nice!", "A sister! How nice!",
+    "That's okay! You have a happy family!", "How nice! I love families!", "Who do you love?", "How sweet! I love my family too!")
+for q, a, b in [("Can you sing?","Yes, you can! La la la!","That's okay! Let's sing together!"),("Can you dance?","Yes, you can! Let's dance!","That's okay! Let's dance together!"),
+                ("Can you clap your hands?","Yes, you can! Clap, clap, clap!","That's okay! Let's clap together!"),("Can you jump?","Yes, you can! Jump, jump!","That's okay! Let's jump together!"),
+                ("Do you like snowmen?","Me too! Brrr!","Okay! Snowmen are cold!"),("Do you like gifts?","Me too! Yay, gifts!","Really? Gifts are fun!"),
+                ("Is the moon in the sky at night?","Yes! The moon shines at night!","Hmm, the moon shines at night!"),
+                ("Is a ball a circle?","Yes! A ball is round like a circle!","Hmm, a ball is round like a circle!"),
+                ("Does a star have five points?","Yes! One, two, three, four, five!","Look again! A star has five points!"),
+                ("Does a triangle have three sides?","Yes! One, two, three!","Look again! A triangle has three sides!")]:
+    add(q, a, b)
+for w in ['drum','guitar','piano','trumpet','violin','tambourine']:
+    add("The "+w+"! I love the "+w+" too!")
+for w in ['father','mother','brother','sister','grandfather','grandmother','aunt','uncle','baby']:
+    add("Your "+w+" is here! Hello!", "Your "+w+"! How sweet!")
+for t in ['animals','objects','music','newyear','family','shapes']:
+    for it in topics[t]:
+        add("Yes! "+it['phrase'], it['phrase']+" Say it with me: "+it['say']+"!")
+
 def key(t):  # must match normKey() in index.html
     return re.sub(r'\s+', ' ', t.strip().lower().replace('’', "'"))
 
